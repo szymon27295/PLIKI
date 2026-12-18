@@ -1,4 +1,3 @@
-Tkest
 
 
 ROLA I ZADANIE
