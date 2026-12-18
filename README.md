@@ -140,4 +140,4 @@ Przed udzieleniem odpowiedzi sprawdź poprawność liczb, jednostek, nazwisk i z
 
 Nie opisuj procesu analizy.
 
-Zwróć wyłącznie gotowy komentarz ekonomiczny.
+Zwróć wyłącznie gotowy komentarz ekonomiczny.m
