@@ -1,0 +1,11 @@
+!                  The Mini-USAGE model: TABLO code
+                                  by
+                Peter B. Dixon and Maureen T. Rimmer
+             Centre of Policy Studies, Monash University
+                           April 29, 2005
+ 
+Detailed explanations of equations similar to those presented here can be
+found in the annotated MONASH code at
+http://www.monash.edu.au/policy/monbook2.htm  and in
+the MONASH book [ Dixon P.B. and M.T. Rimmer, Dynamic General
+Equilibrium Modelling for forecasting and Policy, North-Holland, 2002].
