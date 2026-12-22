@@ -1,3 +1,126 @@
+# install.packages(c("eurostat", "dplyr", "tidyr", "writexl"))
+
+library(eurostat)
+library(dplyr)
+library(tidyr)
+library(writexl)
+
+
+# ============================================================
+# 1. Państwa UE
+# ============================================================
+
+kraje_ue <- c(
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK",
+  "EE", "FI", "FR", "DE", "EL", "HU", "IE",
+  "IT", "LV", "LT", "LU", "MT", "NL", "PL",
+  "PT", "RO", "SK", "SI", "ES", "SE"
+)
+
+
+# ============================================================
+# 2. Pobranie oszczędności brutto całej gospodarki
+# ============================================================
+
+oszczednosci <- get_eurostat(
+  "nasa_10_nf_tr",
+  filters = list(
+    sector = "S1",
+    na_item = "B8G",
+    unit = "CP_MEUR"
+  ),
+  time_format = "raw"
+)
+
+
+oszczednosci <- oszczednosci %>%
+  filter(geo %in% kraje_ue) %>%
+  transmute(
+    kraj = geo,
+    rok = as.integer(TIME_PERIOD),
+    oszczednosci = values
+  ) %>%
+  distinct()
+
+
+# ============================================================
+# 3. Pobranie PKB, konsumpcji i inwestycji
+# ============================================================
+
+pkb <- get_eurostat(
+  "nama_10_gdp",
+  filters = list(
+    na_item = c("B1GQ", "P3", "P51G", "P5G"),
+    unit = "CP_MEUR"
+  ),
+  time_format = "raw"
+)
+
+
+pkb <- pkb %>%
+  filter(geo %in% kraje_ue) %>%
+  select(geo, TIME_PERIOD, na_item, values) %>%
+  pivot_wider(
+    names_from = na_item,
+    values_from = values
+  ) %>%
+  transmute(
+    kraj = geo,
+    rok = as.integer(TIME_PERIOD),
+    PKB = B1GQ,
+    konsumpcja = P3,
+    inwestycje = P51G,
+    akumulacja = P5G
+  )
+
+
+# ============================================================
+# 4. Połączenie danych
+# ============================================================
+
+dane <- pkb %>%
+  left_join(
+    oszczednosci,
+    by = c("kraj", "rok")
+  ) %>%
+  arrange(kraj, rok)
+
+
+# ============================================================
+# 5. Obliczenie stóp oszczędności i inwestycji
+# ============================================================
+
+dane <- dane %>%
+  mutate(
+    SR_national = 100 * oszczednosci / PKB,
+    SR_domestic = 100 * (PKB - konsumpcja) / PKB,
+    IR = 100 * inwestycje / PKB,
+    IR_total = 100 * akumulacja / PKB,
+    gap = SR_national - IR_total
+  )
+
+
+# ============================================================
+# 6. Sprawdzenie wyników dla Polski
+# ============================================================
+
+dane %>%
+  filter(kraj == "PL") %>%
+  select(rok, SR_national, SR_domestic, IR, IR_total, gap) %>%
+  print(n = 50)
+
+
+# ============================================================
+# 7. Eksport do Excela
+# ============================================================
+
+write_xlsx(
+  dane,
+  "Oszczednosci_inwestycje_UE.xlsx"
+)
+
+
+
 Czy oszczędności Polaków mogą sfinansować kolejną dekadę wzrostu gospodarczego?
 
 
